@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10172a" />
+  <title>Coding Tutor | AI Assistant</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: rgba(18, 27, 48, .88);
+      --panel-2: #151f36;
+      --line: rgba(255,255,255,.09);
+      --text: #eef3ff;
+      --muted: #9aa8c4;
+      --accent: #7c6cff;
+      --accent-2: #28c6b7;
+      --user: linear-gradient(135deg, #685cf6, #8a68f8);
+      --shadow: 0 24px 70px rgba(0,0,0,.38);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(104,92,246,.22), transparent 34%),
+        radial-gradient(ellipse at 88% 88%, rgba(40,198,183,.13), transparent 30%),
+        var(--bg);
+      display: grid; place-items: center; padding: 24px;
+    }
+    .app {
+      width: min(100%, 1040px); height: min(850px, calc(100vh - 48px));
+      min-height: 600px; display: grid; grid-template-columns: 270px 1fr;
+      border: 1px solid var(--line); border-radius: 25px; overflow: hidden;
+      background: var(--panel); box-shadow: var(--shadow); backdrop-filter: blur(18px);
+    }
+    aside {
+      padding: 27px 20px; background: rgba(10,16,32,.62);
+      border-right: 1px solid var(--line); display: flex; flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; }
+    .logo {
+      width: 43px; height: 43px; border-radius: 14px; display: grid; place-items: center;
+      background: linear-gradient(140deg, var(--accent), #29c7b8); font-weight: 900;
+      color: white; box-shadow: 0 8px 24px rgba(124,108,255,.3);
+    }
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -.4px; }
+    .brand-sub { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .side-label { color: #7483a3; font-size: 10px; font-weight: 800; letter-spacing: 1.5px; margin: 8px 9px 12px; }
+    .new-chat {
+      width: 100%; border: 1px solid rgba(124,108,255,.45); background: rgba(124,108,255,.12);
+      color: #e8e5ff; padding: 12px 13px; border-radius: 12px; cursor: pointer;
+      font-weight: 700; text-align: left; transition: .2s;
+    }
+    .new-chat:hover { background: rgba(124,108,255,.22); transform: translateY(-1px); }
+    .topic {
+      display: flex; align-items: center; gap: 10px; padding: 11px 10px; margin-top: 5px;
+      color: #b5c0d7; font-size: 13px; border-radius: 10px;
+    }
+    .topic span { font-size: 16px; }
+    .side-bottom { margin-top: auto; border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .online { display: flex; align-items: center; gap: 8px; color: #b9c6dc; font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #31d6a0; box-shadow: 0 0 12px #31d6a0; }
+    .side-note { color: #7887a5; font-size: 11px; line-height: 1.5; margin-top: 9px; }
+    main { display: flex; flex-direction: column; min-width: 0; }
+    header {
+      min-height: 77px; padding: 17px 25px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .header-title { font-size: 15px; font-weight: 800; }
+    .header-status { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .secure { color: #9fadd0; border: 1px solid var(--line); padding: 8px 11px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+    .secure b { color: #40d6ad; margin-right: 5px; }
+    .conversation {
+      flex: 1; overflow-y: auto; padding: 28px clamp(17px, 4vw, 48px);
+      scroll-behavior: smooth;
+    }
+    .welcome { max-width: 620px; margin: 30px auto 24px; text-align: center; }
+    .welcome-icon {
+      width: 62px; height: 62px; margin: 0 auto 18px; border-radius: 20px;
+      display: grid; place-items: center; font-size: 27px;
+      background: linear-gradient(145deg, rgba(124,108,255,.25), rgba(40,198,183,.2));
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    h1 { font-size: clamp(25px, 4vw, 34px); letter-spacing: -1.1px; margin: 0 0 10px; }
+    .welcome p { color: var(--muted); line-height: 1.65; margin: 0 auto; max-width: 470px; font-size: 13px; }
+    .suggestions { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; max-width: 620px; margin: 25px auto; }
+    .suggestion {
+      text-align: left; color: #dce5fb; background: rgba(255,255,255,.035);
+      border: 1px solid var(--line); padding: 13px 14px; border-radius: 13px;
+      cursor: pointer; font-size: 12px; line-height: 1.45; transition: .2s;
+    }
+    .suggestion:hover { border-color: rgba(124,108,255,.6); background: rgba(124,108,255,.1); transform: translateY(-2px); }
+    .suggestion strong { display: block; color: white; font-size: 12px; margin-bottom: 4px; }
+    .message { display: flex; gap: 11px; margin: 0 0 21px; align-items: flex-start; }
+    .message.user { flex-direction: row-reverse; }
+    .avatar {
+      flex: 0 0 31px; width: 31px; height: 31px; border-radius: 11px;
+      display: grid; place-items: center; font-size: 13px; font-weight: 800;
+      background: #202c48; color: #c9d4ee;
+    }
+    .message.user .avatar { background: #675cf0; color: white; }
+    .bubble {
+      max-width: min(78%, 620px); padding: 12px 15px; border-radius: 4px 15px 15px 15px;
+      background: #17223b; border: 1px solid var(--line); color: #e4ebfb;
+      font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; white-space: pre-wrap;
+    }
+    .message.user .bubble { background: var(--user); border: 0; border-radius: 15px 4px 15px 15px; color: white; }
+    .bubble a { color: #9fe8df; }
+    .typing { display: inline-flex; gap: 4px; padding: 4px 0; }
+    .typing i { width: 6px; height: 6px; border-radius: 50%; background: #9ca9c5; animation: pulse 1s infinite ease-in-out; }
+    .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+    @keyframes pulse { 0%,80%,100% { opacity:.35; transform: translateY(0); } 40% { opacity:1; transform: translateY(-4px); } }
+    .composer-wrap { padding: 15px clamp(15px, 4vw, 40px) 20px; border-top: 1px solid var(--line); background: rgba(10,16,32,.3); }
+    .composer {
+      display: flex; align-items: flex-end; gap: 10px; padding: 9px 10px 9px 17px;
+      border-radius: 17px; border: 1px solid rgba(148,161,193,.24); background: #111b31;
+      transition: .2s;
+    }
+    .composer:focus-within { border-color: rgba(124,108,255,.75); box-shadow: 0 0 0 3px rgba(124,108,255,.1); }
+    textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; color: white; font: inherit; font-size: 13px; line-height: 1.5; max-height: 120px; min-height: 25px; padding: 3px 0; }
+    textarea::placeholder { color: #7483a2; }
+    .send {
+      width: 39px; height: 39px; flex: 0 0 39px; border: 0; border-radius: 12px;
+      background: linear-gradient(135deg, #7165ff, #4f9df6); color: white; font-size: 18px;
+      cursor: pointer; transition: .2s; display: grid; place-items: center;
+    }
+    .send:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(104,92,246,.35); }
+    .send:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .hint { text-align: center; color: #74819d; font-size: 10px; margin-top: 10px; }
+    .error { color: #ffb1b1; }
+    @media (max-width: 700px) {
+      body { padding: 0; }
+      .app { width: 100%; height: 100dvh; min-height: 540px; border-radius: 0; grid-template-columns: 1fr; border: 0; }
+      aside { display: none; }
+      header { min-height: 66px; padding: 13px 17px; }
+      .conversation { padding: 18px 15px; }
+      .welcome { margin-top: 35px; }
+      .suggestions { grid-template-columns: 1fr; }
+      .bubble { max-width: 86%; }
+      .composer-wrap { padding: 12px 12px 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand">
+        <div class="logo">CT</div>
+        <div><div class="brand-name">Coding Tutor</div><div class="brand-sub">YOUR FIRST IT JOB</div></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="new-chat" id="newChat">＋ &nbsp; Start a new chat</button>
+      <div class="side-label" style="margin-top:28px">EXPLORE</div>
+      <div class="topic"><span>☕</span> Java Full Stack + AI</div>
+      <div class="topic"><span>🐍</span> Python Full Stack + AI</div>
+      <div class="topic"><span>☁️</span> Multi-Cloud & DevOps</div>
+      <div class="topic"><span>🎨</span> UI Development + AI</div>
+      <div class="topic"><span>📊</span> Data Engineering</div>
+      <div class="side-bottom">
+        <div class="online"><span class="dot"></span> AI assistant interface</div>
+        <div class="side-note">Ask about courses, training, projects, fees, and the Coding Tutor learning journey.</div>
+      </div>
+    </aside>
+
+    <main>
+      <header>
+        <div><div class="header-title">Coding Tutor Assistant</div><div class="header-status">Ask a question — we're here to help</div></div>
+        <div class="secure"><b>●</b> Connected chat</div>
+      </header>
+
+      <section class="conversation" id="conversation" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="welcome-icon">✦</div>
+          <h1>What would you like to learn?</h1>
+          <p>Welcome to Coding Tutor. Ask me about our IT courses, learning paths, project exposure, training options, or how to get started.</p>
+        </div>
+        <div class="suggestions" id="suggestions">
+          <button class="suggestion" data-prompt="Tell me about Java Full Stack with AI."><strong>☕ Java Full Stack + AI</strong>Explore the course and skills.</button>
+          <button class="suggestion" data-prompt="What are the available course fees and plans?"><strong>💳 Fees & course plans</strong>Understand the available options.</button>
+          <button class="suggestion" data-prompt="Explain the project exposure program."><strong>🚀 Project exposure</strong>Learn how practical projects work.</button>
+          <button class="suggestion" data-prompt="How can I enrol in Coding Tutor?"><strong>🎯 Getting started</strong>Find out how to enrol.</button>
+        </div>
+      </section>
+
+      <div class="composer-wrap">
+        <form class="composer" id="chatForm">
+          <textarea id="messageInput" rows="1" placeholder="Message Coding Tutor Assistant..." aria-label="Your message"></textarea>
+          <button class="send" id="sendButton" type="submit" aria-label="Send message">➤</button>
+        </form>
+        <div class="hint">Press Enter to send · Shift + Enter for a new line</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Your n8n Webhook URL. Keep this URL private if the workflow is not intended for public use.
+    const WEBHOOK_URL = "https://sekharbiji1975.app.n8n.cloud/webhook/9c2b3a29-a2b2-4899-a782-661249989849/chat";
+
+    const conversation = document.getElementById("conversation");
+    const welcome = document.getElementById("welcome");
+    const suggestions = document.getElementById("suggestions");
+    const form = document.getElementById("chatForm");
+    const input = document.getElementById("messageInput");
+    const sendButton = document.getElementById("sendButton");
+    const SESSION_KEY = "codingTutorN8nSessionId";
+
+    function makeId() {
+      return (window.crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : "ct-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+    let sessionId = sessionStorage.getItem(SESSION_KEY);
+    if (!sessionId) {
+      sessionId = makeId();
+      sessionStorage.setItem(SESSION_KEY, sessionId);
+    }
+
+    function addMessage(text, role, extraClass = "") {
+      welcome.style.display = "none";
+      suggestions.style.display = "none";
+      const row = document.createElement("div");
+      row.className = "message " + role;
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.textContent = role === "user" ? "You" : "CT";
+      const bubble = document.createElement("div");
+      bubble.className = "bubble " + extraClass;
+      // Use textContent to safely render webhook responses as text, not executable HTML.
+      bubble.textContent = text;
+      row.append(avatar, bubble);
+      conversation.appendChild(row);
+      conversation.scrollTop = conversation.scrollHeight;
+      return row;
+    }
+
+    function addTyping() {
+      const row = document.createElement("div");
+      row.className = "message";
+      row.id = "typingIndicator";
+      row.innerHTML = '<div class="avatar">CT</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+      conversation.appendChild(row);
+      conversation.scrollTop = conversation.scrollHeight;
+      return row;
+    }
+
+    function extractReply(data) {
+      if (typeof data === "string") return data;
+      if (data == null) return "";
+      if (Array.isArray(data)) return data.map(extractReply).filter(Boolean).join("\n");
+      if (typeof data === "object") {
+        for (const key of ["output", "reply", "response", "text", "message", "answer"]) {
+          if (typeof data[key] === "string" && data[key].trim()) return data[key];
+        }
+        if (data.data) return extractReply(data.data);
+        if (data.result) return extractReply(data.result);
+        return JSON.stringify(data, null, 2);
+      }
+      return String(data);
+    }
+
+    async function sendMessage(message) {
+      const cleanMessage = message.trim();
+      if (!cleanMessage || sendButton.disabled) return;
+
+      addMessage(cleanMessage, "user");
+      input.value = "";
+      input.style.height = "auto";
+      sendButton.disabled = true;
+      const typing = addTyping();
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json, text/plain, */*" },
+          // Standard n8n chat webhook payload. Adjust property names if your workflow expects a different schema.
+          body: JSON.stringify({ action: "sendMessage", chatInput: cleanMessage, sessionId })
+        });
+
+        const raw = await response.text();
+        if (!response.ok) {
+          throw new Error("Webhook returned HTTP " + response.status + (raw ? ": " + raw.slice(0, 250) : ""));
+        }
+
+        let parsed;
+        try { parsed = raw ? JSON.parse(raw) : ""; }
+        catch { parsed = raw; }
+
+        const reply = extractReply(parsed);
+        typing.remove();
+        addMessage(reply || "The workflow responded, but no reply text was found. Check the n8n response configuration.", "assistant");
+      } catch (error) {
+        typing.remove();
+        addMessage(
+          "I couldn't connect to the n8n workflow. Please check that the workflow is active, the webhook accepts POST requests, and CORS allows this page's origin.\n\nTechnical detail: " + error.message,
+          "assistant",
+          "error"
+        );
+      } finally {
+        sendButton.disabled = false;
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+
+    input.addEventListener("input", () => {
+      input.style.height = "auto";
+      input.style.height = Math.min(input.scrollHeight, 120) + "px";
+    });
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    document.querySelectorAll(".suggestion").forEach(button => {
+      button.addEventListener("click", () => sendMessage(button.dataset.prompt));
+    });
+
+    document.getElementById("newChat").addEventListener("click", () => {
+      sessionId = makeId();
+      sessionStorage.setItem(SESSION_KEY, sessionId);
+      conversation.innerHTML = "";
+      conversation.append(welcome, suggestions);
+      welcome.style.display = "";
+      suggestions.style.display = "";
+      input.focus();
+    });
+  </script>
+</body>
+</html>
